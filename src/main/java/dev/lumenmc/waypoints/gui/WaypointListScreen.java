@@ -12,6 +12,9 @@ import dev.lumenmc.waypoints.data.Folder;
 import dev.lumenmc.waypoints.data.ModConfig;
 import dev.lumenmc.waypoints.data.Waypoint;
 import dev.lumenmc.waypoints.data.WaypointStore;
+import dev.lumenmc.waypoints.client.ClientNet;
+import dev.lumenmc.waypoints.remote.PendingShares;
+import dev.lumenmc.waypoints.remote.RemoteWaypoints;
 import dev.lumenmc.waypoints.render.WaypointRenderer;
 import dev.lumenmc.waypoints.share.ChatShare;
 import dev.lumenmc.ui.dialog.ChoiceDialog;
@@ -49,7 +52,7 @@ public final class WaypointListScreen {
         for (int i = 0; i < SORT_NAMES.length; i++) if (SORT_NAMES[i].equals(ModConfig.get().listSort)) sortStart = i;
 
         ListScreen.Builder<Waypoint> b = ListScreen.builder(Component.literal(Tr.s("ui.waypoints")),
-                () -> List.copyOf(WaypointStore.get().waypoints()), w -> w.id, w -> w.name);
+                WaypointListScreen::allWaypoints, w -> w.id, w -> w.name);
         b.title(WaypointListScreen::title).subtitle(WaypointListScreen::subtitle)
                 .icon(WaypointRenderer::stackFor)
                 .rowHeight(22)
@@ -81,21 +84,21 @@ public final class WaypointListScreen {
                             }
                         })))
                 .action(new ListView.RowAction<>(w -> Component.literal(w.visible ? Tr.s("ui.hide") : Tr.s("ui.show")), 36, w -> true, w -> {
-                    w.visible = !w.visible;
+                    setVisible(w, !w.visible);
                     WaypointStore.get().save();
                 }))
-                .action(ListView.RowAction.of(Tr.s("ui.edit"), 32, w -> minecraft().setScreenAndShow(
+                .action(new ListView.RowAction<>(w -> Component.literal(Tr.s("ui.edit")), 32, w -> !w.remote, w -> minecraft().setScreenAndShow(
                         new WaypointEditScreen(minecraft().gui.screen(), w, false))))
-                .action(ListView.RowAction.of(Tr.s("ui.share"), 38, w -> {
+                .action(new ListView.RowAction<>(w -> Component.literal(Tr.s("ui.share")), 38, w -> !w.remote, w -> {
                     ChatShare.send(w, null);
                     minecraft().setScreenAndShow(null);
                 }))
-                .action(ListView.RowAction.of(Tr.s("ui.delete"), 44, w -> ConfirmDialog.open(minecraft().gui.screen(), Tr.s("ui.delete_waypoint"),
+                .action(new ListView.RowAction<>(w -> Component.literal(Tr.s("ui.delete")), 44, w -> !w.remote, w -> ConfirmDialog.open(minecraft().gui.screen(), Tr.s("ui.delete_waypoint"),
                         Tr.s("ui.delete_waypoint_confirm", w.name), Tr.s("ui.delete"), true, () -> WaypointStore.get().remove(w))))
                 .groupAction(new ListView.GroupAction<>(members -> Component.literal(
                         members.stream().anyMatch(w -> w.visible) ? Tr.s("ui.hide_all") : Tr.s("ui.show_all")), 60, (id, members) -> {
                     boolean anyVisible = members.stream().anyMatch(w -> w.visible);
-                    for (Waypoint w : members) w.visible = !anyVisible;
+                    for (Waypoint w : members) setVisible(w, !anyVisible);
                     WaypointStore.get().save();
                 }))
                 .bulk(Component.literal(Tr.s("ui.move")), WaypointListScreen::moveTo)
@@ -116,8 +119,29 @@ public final class WaypointListScreen {
             b.extra(Component.literal(Tr.s("ui.fly_to")), () -> openFlyMenu(fc));
             b.extra(Component.literal(Tr.s("ui.stop_flying")), fc::stop);
         }
+        if (!RemoteWaypoints.get().isEmpty() || !PendingShares.get().all().isEmpty() || ClientNet.canShare()) {
+            b.extra(Component.literal(Tr.s("ui.server")), () -> minecraft().setScreenAndShow(
+                    ServerScreen.create(minecraft().gui.screen())));
+        }
         b.emptyText(Component.literal(Tr.s("ui.no_waypoints_here_use_add_here_add_at_coords_or_")));
         return b.extrasPerRow(4).build(null);
+    }
+
+    /** The player's own waypoints followed by the remote ones (hidden remotes included, flagged not visible). */
+    private static List<Waypoint> allWaypoints() {
+        List<Waypoint> out = new ArrayList<>(WaypointStore.get().waypoints());
+        out.addAll(RemoteWaypoints.get().allAsWaypoints());
+        return out;
+    }
+
+    /** Shows or hides a waypoint; for a remote one it is the player's local preference for that single waypoint. */
+    private static void setVisible(Waypoint w, boolean visible) {
+        if (w.remote) {
+            RemoteWaypoints.get().setWaypointHidden(w.sourceId, w.remoteId, !visible);
+            w.visible = visible;
+        } else {
+            w.visible = visible;
+        }
     }
 
     private static boolean flightActive() {
@@ -143,6 +167,7 @@ public final class WaypointListScreen {
     private static Component title(Waypoint w) {
         boolean hasItem = !WaypointRenderer.stackFor(w).isEmpty();
         MutableComponent text = Component.literal(hasItem ? w.name : w.icon + " " + w.name).withColor(0xFF000000 | w.color);
+        if (w.remote) text.append(Component.literal(" [" + Tr.s("ui.server_tag") + "]").withColor(0xFF55AAFF));
         if (!w.visible) text.append(Component.literal(" ×").withColor(0xFF888888));
         return text;
     }
@@ -169,18 +194,24 @@ public final class WaypointListScreen {
     // ---- groups (folders) ---------------------------------------------------------------------------------------
 
     private static String groupOf(Waypoint w) {
+        if (w.remote) return "remote:" + w.sourceId;
         Folder f = WaypointStore.get().folder(w.folderId);
         return f != null && w.dimension.equals(f.dimension) ? f.id : "";
     }
 
     private static int groupIndex(String id) {
         if (id.isEmpty()) return Integer.MAX_VALUE;
+        if (id.startsWith("remote:")) return Integer.MAX_VALUE - 2;
         List<Folder> folders = WaypointStore.get().folders();
         for (int i = 0; i < folders.size(); i++) if (folders.get(i).id.equals(id)) return i;
         return Integer.MAX_VALUE - 1;
     }
 
     private static Component groupLabel(String id) {
+        if (id.startsWith("remote:")) {
+            return Component.literal(Tr.s("ui.server_group", ServerScreen.sourceName(id.substring("remote:".length()), null)))
+                    .withColor(0xFF55AAFF);
+        }
         Folder f = WaypointStore.get().folder(id);
         if (id.isEmpty() || f == null) return Component.literal(Tr.s("ui.no_folder"));
         String name = f.dimension.equals(currentDimension()) ? f.name : f.name + " [" + Dimensions.shortName(f.dimension) + "]";
@@ -235,14 +266,16 @@ public final class WaypointListScreen {
 
     /** Shows or hides everything the current filters match (search, folder, dimension). */
     private static void setAllVisible(boolean visible) {
-        for (Waypoint w : shown()) w.visible = visible;
+        for (Waypoint w : shown()) setVisible(w, visible);
         WaypointStore.get().save();
         if (minecraft().gui.screen() instanceof ListScreen<?> s) s.refresh();
     }
 
     /** Moves the ticked waypoints into a folder; only folders of their dimension are offered. */
-    private static void moveTo(List<Waypoint> picked) {
+    private static void moveTo(List<Waypoint> allPicked) {
         Minecraft mc = minecraft();
+        List<Waypoint> picked = allPicked.stream().filter(w -> !w.remote).toList();
+        if (picked.isEmpty()) return;
         var dims = picked.stream().map(w -> w.dimension).distinct().toList();
         List<ChoiceDialog.Choice<String>> choices = new ArrayList<>();
         choices.add(new ChoiceDialog.Choice<>(Component.literal(Tr.s("ui.no_folder")), ""));
@@ -281,7 +314,7 @@ public final class WaypointListScreen {
     }
 
     private static void export() {
-        List<Waypoint> shown = shown();
+        List<Waypoint> shown = shown().stream().filter(w -> !w.remote).toList();
         String file = "lumenwaypoints-" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss")) + ".json";
         Path target = WaypointCommands.exportDir().resolve(file);
         try {

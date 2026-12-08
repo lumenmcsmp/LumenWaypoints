@@ -93,6 +93,18 @@ public final class WaypointCommands {
                 .then(ClientCommands.literal("import")
                         .then(ClientCommands.argument("file", StringArgumentType.greedyString()).executes(
                                 ctx -> importFile(ctx.getSource(), StringArgumentType.getString(ctx, "file")))))
+                // Internal: targets of the [Accept]/[Reject] chat buttons for waypoints other players share with you.
+                .then(ClientCommands.literal("sharedaccept")
+                        .then(ClientCommands.argument("id", StringArgumentType.word()).executes(ctx -> {
+                            boolean ok = dev.lumenmc.waypoints.client.ClientNet.accept(StringArgumentType.getString(ctx, "id"));
+                            ctx.getSource().sendFeedback(Component.literal(ok ? Tr.s("ui.share_accepted") : Tr.s("ui.share_gone")));
+                            return ok ? 1 : 0;
+                        })))
+                .then(ClientCommands.literal("sharedreject")
+                        .then(ClientCommands.argument("id", StringArgumentType.word()).executes(ctx -> {
+                            dev.lumenmc.waypoints.client.ClientNet.reject(StringArgumentType.getString(ctx, "id"));
+                            return 1;
+                        })))
                 .then(ClientCommands.literal("addshared")
                         .then(ClientCommands.argument("token", StringArgumentType.greedyString()).executes(ctx -> {
                             Waypoint w = ChatShare.decode(StringArgumentType.getString(ctx, "token"));

@@ -34,6 +34,8 @@ public class LumenWaypointsClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         ModConfig.load();
+        dev.lumenmc.waypoints.remote.RemoteWaypoints.get().reloadPrefs();
+        dev.lumenmc.waypoints.client.ClientNet.init();
 
         KeyMapping.Category category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(MOD_ID, "main"));
         openKey = KeyMappingHelper.registerKeyMapping(
@@ -117,7 +119,9 @@ public class LumenWaypointsClient implements ClientModInitializer {
         String dim = mc.level.dimension().identifier().toString();
         Waypoint best = null;
         double bestAngle = Math.toRadians(12);
-        for (Waypoint w : WaypointStore.get().waypoints()) {
+        var candidates = new java.util.ArrayList<>(WaypointStore.get().waypoints());
+        candidates.addAll(dev.lumenmc.waypoints.remote.RemoteWaypoints.get().visibleAsWaypoints());
+        for (Waypoint w : candidates) {
             if (!w.dimension.equals(dim)) continue;
             double dx = w.x + 0.5 - mc.player.getX(), dy = w.y + 0.5 - mc.player.getEyeY(), dz = w.z + 0.5 - mc.player.getZ();
             double len = Math.sqrt(dx * dx + dy * dy + dz * dz);

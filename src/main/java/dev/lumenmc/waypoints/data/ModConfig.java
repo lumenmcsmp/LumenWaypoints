@@ -43,6 +43,9 @@ public class ModConfig {
     public java.util.List<String> collapsedFolders = new java.util.ArrayList<>();
     public boolean iconThroughBlocks = false;
     public boolean showDistance = true;
+    /** Remote waypoint sources the player hid (by source id) and single remote waypoints hidden ("sourceId/id"). */
+    public java.util.List<String> hiddenRemoteSources = new java.util.ArrayList<>();
+    public java.util.List<String> hiddenRemoteWaypoints = new java.util.ArrayList<>();
     public Boldness textBoldness = Boldness.NORMAL;
 
     public static ModConfig get() {

@@ -4,6 +4,8 @@ import dev.lumenmc.waypoints.data.Dimensions;
 import dev.lumenmc.waypoints.data.ModConfig;
 import dev.lumenmc.waypoints.data.Waypoint;
 import dev.lumenmc.waypoints.data.WaypointStore;
+import dev.lumenmc.waypoints.api.remote.RemoteWaypointSource;
+import dev.lumenmc.waypoints.remote.RemoteWaypoints;
 import net.minecraft.client.Minecraft;
 import org.jspecify.annotations.Nullable;
 
@@ -30,18 +32,32 @@ public final class LumenWaypointsApi {
      * @param y         block Y as saved
      * @param z         block Z in the current dimension (converted if x8 conversion is on)
      * @param dimension dimension the waypoint was saved in, e.g. {@code minecraft:the_nether}
+     * @param remote    true if it comes from a server or another mod (read-only), not from the player's own file
+     * @param sourceId  id of the remote source, or null for the player's own waypoints
      */
-    public record Point(String name, int x, int y, int z, String dimension) {
+    public record Point(String name, int x, int y, int z, String dimension, boolean remote, @Nullable String sourceId) {
+        public Point(String name, int x, int y, int z, String dimension) {
+            this(name, x, y, z, dimension, false, null);
+        }
+    }
+
+    /** Adds a client-side provider of read-only waypoints (replaces one with the same id). Client thread. */
+    public static void registerRemoteSource(RemoteWaypointSource source) {
+        RemoteWaypoints.get().register(source);
+    }
+
+    public static void unregisterRemoteSource(String id) {
+        RemoteWaypoints.get().unregister(id);
     }
 
     /** Waypoints usable from where the player is now, in list order. */
     public static List<Point> flyable() {
-        return flyable(WaypointStore.get().waypoints(), currentDimension(), ModConfig.get().convertDimensions);
+        return flyable(merged(), currentDimension(), ModConfig.get().convertDimensions);
     }
 
     /** A waypoint of this dimension by name (case-insensitive). */
     public static Optional<Point> find(String name) {
-        return find(WaypointStore.get().waypoints(), name, currentDimension(), ModConfig.get().convertDimensions);
+        return find(merged(), name, currentDimension(), ModConfig.get().convertDimensions);
     }
 
     /**
@@ -49,7 +65,21 @@ public final class LumenWaypointsApi {
      * otherwise null. Lets a caller say "that waypoint is in the Nether".
      */
     public static @Nullable String dimensionOfOther(String name) {
-        return dimensionOfOther(WaypointStore.get().waypoints(), name, currentDimension(), ModConfig.get().convertDimensions);
+        return dimensionOfOther(merged(), name, currentDimension(), ModConfig.get().convertDimensions);
+    }
+
+    /** The player's own waypoints first, then the remote ones they have not hidden. */
+    private static List<Waypoint> merged() {
+        return merge(WaypointStore.get().waypoints(), RemoteWaypoints.get().visibleAsWaypoints());
+    }
+
+    /** Local waypoints first (so a local name wins over a remote one in {@code find}), then the remote ones. */
+    public static List<Waypoint> merge(List<Waypoint> local, List<Waypoint> remote) {
+        if (remote.isEmpty()) return local;
+        List<Waypoint> all = new ArrayList<>(local.size() + remote.size());
+        all.addAll(local);
+        all.addAll(remote);
+        return all;
     }
 
     // ---- pure logic (no Minecraft state), used above and by the tests ---------------------------------------------
@@ -58,7 +88,7 @@ public final class LumenWaypointsApi {
         List<Point> out = new ArrayList<>();
         for (Waypoint w : all) {
             int[] xz = Dimensions.project(w, currentDimension, convert);
-            if (xz != null) out.add(new Point(w.name, xz[0], w.y, xz[1], w.dimension));
+            if (xz != null) out.add(new Point(w.name, xz[0], w.y, xz[1], w.dimension, w.remote, w.sourceId));
         }
         return out;
     }

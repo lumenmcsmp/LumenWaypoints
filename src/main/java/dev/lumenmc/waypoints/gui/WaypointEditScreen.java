@@ -1,6 +1,8 @@
 package dev.lumenmc.waypoints.gui;
 
 import dev.lumenmc.waypoints.Tr;
+import dev.lumenmc.ui.dialog.ChoiceDialog;
+import dev.lumenmc.waypoints.client.ClientNet;
 import dev.lumenmc.waypoints.data.CoordParser;
 import dev.lumenmc.waypoints.data.Folder;
 import dev.lumenmc.waypoints.data.Waypoint;
@@ -106,7 +108,13 @@ public class WaypointEditScreen extends LumenScreen {
             waypoint.item = null;
             rebuildWidgets();
         }).bounds(items.get(1).x(), y, items.get(1).w(), bh).build());
-        y += step + 4;
+        y += step;
+        if (!isNew && ClientNet.canShare()) {
+            addRenderableWidget(Button.builder(Component.literal(Tr.s("ui.share_with")), b -> shareWith())
+                    .bounds(left, y, w, bh).build());
+            y += step;
+        }
+        y += 4;
 
         List<Rect> actions = Row.split(new Rect(left, y, w, bh), 3, theme().gap());
         addRenderableWidget(Button.builder(Component.literal(Tr.s("ui.save")), b -> save())
@@ -145,6 +153,29 @@ public class WaypointEditScreen extends LumenScreen {
         waypoint.z = r.z();
         if (r.dimension() != null) waypoint.dimension = r.dimension();
         rebuildWidgets();
+    }
+
+    /** Picks one online player and asks the server to hand them this waypoint (they must accept it). */
+    private void shareWith() {
+        var connection = minecraft.getConnection();
+        if (connection == null) return;
+        String self = minecraft.player == null ? "" : minecraft.player.getGameProfile().name();
+        List<ChoiceDialog.Choice<String>> choices = new ArrayList<>();
+        for (var info : connection.getOnlinePlayers()) {
+            String name = info.getProfile().name();
+            if (!name.equalsIgnoreCase(self)) choices.add(new ChoiceDialog.Choice<>(Component.literal(name), name));
+        }
+        choices.sort(java.util.Comparator.comparing(c -> c.value().toLowerCase()));
+        if (choices.isEmpty()) {
+            minecraft.player.sendSystemMessage(Component.literal(Tr.s("ui.no_other_players")));
+            return;
+        }
+        applyName();
+        minecraft.setScreenAndShow(new ChoiceDialog<>(this, Component.literal(Tr.s("ui.share_with")),
+                Component.literal(Tr.s("ui.share_with_hint", waypoint.name)), choices, player -> {
+            ClientNet.share(waypoint, List.of(player));
+            minecraft.player.sendSystemMessage(Component.literal(Tr.s("ui.share_requested", waypoint.name, player)));
+        }));
     }
 
     private void duplicate() {

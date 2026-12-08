@@ -25,6 +25,11 @@ public class Waypoint {
     public String folderId;
     public boolean visible = true;
     public long createdAt = System.currentTimeMillis();
+    /** True for a read-only waypoint from a server or another mod (never saved to the player's file). */
+    public transient boolean remote;
+    public transient String sourceId;
+    public transient String remoteId;
+    public transient String sourceName;
 
     public Waypoint() {
     }

@@ -71,7 +71,9 @@ public final class WaypointRenderer {
         Vec3 eye = camera.position();
 
         try (var ignored = context.levelRenderer().collectPerFrameRenderThreadGizmos()) {
-            for (Waypoint w : WaypointStore.get().waypoints()) {
+            var all = new java.util.ArrayList<>(WaypointStore.get().waypoints());
+            all.addAll(dev.lumenmc.waypoints.remote.RemoteWaypoints.get().visibleAsWaypoints());
+            for (Waypoint w : all) {
                 if (!w.visible) continue;
                 int[] xz = Dimensions.project(w, dimension, config.convertDimensions);
                 if (xz == null) continue;

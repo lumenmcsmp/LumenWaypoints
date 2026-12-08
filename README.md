@@ -4,11 +4,11 @@
 
 A simple, open source waypoint mod for Fabric (Minecraft 26.3). Client-side only: no server install needed.
 
-**Report issues to:** https://github.com/LeivurGargiulo/OpenWaypoints/issues
+**Report issues to:** https://github.com/lumenmcsmp/OpenWaypoints/issues
 
 An independent, from-scratch alternative inspired by the feature set of wWaypoints. It shares no code with it.
 
-**Requires [LeivurUI](https://github.com/LeivurGargiulo/LeivurUI)** (shared GUI library) next to this mod in `mods/`. To build from source, put `leivurui-<version>+26.3.jar` (built from the LeivurUI repo) in `libs/`.
+**Requires [LeivurUI](https://github.com/lumenmcsmp/LeivurUI)** (shared GUI library) next to this mod in `mods/`. To build from source, put `leivurui-<version>+26.3.jar` (built from the LeivurUI repo) in `libs/`.
 
 ## Features
 - Beam, block outline and floating label (icon, name, distance) in the world
@@ -53,7 +53,7 @@ Open them from Mod Menu, or with the **Options** button in the waypoint list: sh
 MIT licensed.
 
 ## Fly to (with a flight mod)
-If a flight mod that implements `FlightController` is installed (for example [OpenAutopilot](https://github.com/LeivurGargiulo/OpenAutopilot)), the waypoint list gets a **Fly to...** dropdown (waypoints of your current dimension, nearest first) and a **Stop** button. Pick a waypoint and the mod takes off, flies there and lands. Without such a mod these controls do not appear.
+If a flight mod that implements `FlightController` is installed (for example [OpenAutopilot](https://github.com/lumenmcsmp/OpenAutopilot)), the waypoint list gets a **Fly to...** dropdown (waypoints of your current dimension, nearest first) and a **Stop** button. Pick a waypoint and the mod takes off, flies there and lands. Without such a mod these controls do not appear.
 
 ## API for other mods
 `dev.leivur.openwaypoints.api.OpenWaypointsApi` is a small read-only API (client side) for mods that want to use your waypoints:

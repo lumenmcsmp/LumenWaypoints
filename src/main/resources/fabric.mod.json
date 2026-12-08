@@ -3,14 +3,14 @@
   "id": "openwaypoints",
   "version": "${version}",
   "name": "OpenWaypoints",
-  "description": "Simple, open source waypoints for Minecraft 26.3: beam, label and block outline in the world, folders, colors, glyph or item/block icons, a searchable list, chat sharing with a click to add, and JSON import/export. Client-side only.\n\nReport issues to: https://github.com/LeivurGargiulo/OpenWaypoints/issues",
+  "description": "Simple, open source waypoints for Minecraft 26.3: beam, label and block outline in the world, folders, colors, glyph or item/block icons, a searchable list, chat sharing with a click to add, and JSON import/export. Client-side only.\n\nReport issues to: https://github.com/lumenmcsmp/OpenWaypoints/issues",
   "authors": [
-    "LeivurGargiulo"
+    "LumenMC"
   ],
   "contact": {
-    "homepage": "https://github.com/LeivurGargiulo/OpenWaypoints",
-    "sources": "https://github.com/LeivurGargiulo/OpenWaypoints",
-    "issues": "https://github.com/LeivurGargiulo/OpenWaypoints/issues"
+    "homepage": "https://github.com/lumenmcsmp/OpenWaypoints",
+    "sources": "https://github.com/lumenmcsmp/OpenWaypoints",
+    "issues": "https://github.com/lumenmcsmp/OpenWaypoints/issues"
   },
   "license": "MIT",
   "environment": "client",

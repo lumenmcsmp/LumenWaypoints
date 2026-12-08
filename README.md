@@ -10,7 +10,7 @@ A simple, open source waypoint mod for Fabric (Minecraft 26.3). Works fine clien
 
 An independent, from-scratch alternative inspired by the feature set of wWaypoints. It shares no code with it.
 
-**Clients need [LumenUI](https://github.com/lumenmcsmp/LumenUI)** (0.3.0 or newer, shared GUI library) next to this mod in `mods/` (a dedicated server does not). To build from source, put `lumenui-<version>+26.3.jar` (built from the LumenUI repo) in `libs/`.
+**Clients should have [LumenUI](https://github.com/lumenmcsmp/LumenUI)** (0.3.0 or newer, shared GUI library) next to this mod in `mods/` (a dedicated server does not need it). Without it the game still starts, waypoints still draw in the world and the commands, chat sharing and API work, but the screens (list, options) show a message asking for LumenUI instead. To build from source, put `lumenui-<version>+26.3.jar` (built from the LumenUI repo) in `libs/`.
 
 ## Features
 - Beam, block outline and floating label (icon, name, distance) in the world

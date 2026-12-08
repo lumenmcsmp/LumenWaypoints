@@ -75,7 +75,7 @@ public class WaypointEditScreen extends LumenScreen {
         }
         y += step;
 
-        addRenderableWidget(Dropdown.button(this, left, y, w, bh, Component.literal("Dimension: "),
+        addRenderableWidget(Dropdown.button(this, left, y, w, bh, Component.literal(Tr.s("ui.dimension_prefix")),
                 DimensionChoice.options(false), waypoint.dimension, v -> waypoint.dimension = v));
         y += step;
 
@@ -88,14 +88,14 @@ public class WaypointEditScreen extends LumenScreen {
         List<Rect> pair = Row.split(new Rect(left, y, w, bh), 2, theme().gap());
         List<Dropdown.Option<String>> icons = new ArrayList<>();
         for (String icon : Waypoint.ICONS) icons.add(new Dropdown.Option<>(Component.literal(icon), icon));
-        addRenderableWidget(Dropdown.button(this, pair.get(0).x(), y, pair.get(0).w(), bh, Component.literal("Symbol: "),
+        addRenderableWidget(Dropdown.button(this, pair.get(0).x(), y, pair.get(0).w(), bh, Component.literal(Tr.s("ui.symbol_prefix")),
                 icons, waypoint.icon, v -> waypoint.icon = v));
         List<Dropdown.Option<String>> folders = new ArrayList<>();
         folders.add(new Dropdown.Option<>(Component.literal(Tr.s("ui.no_folder")), ""));
         for (Folder f : WaypointStore.get().foldersIn(waypoint.dimension)) {
             folders.add(new Dropdown.Option<>(Component.literal(f.name), f.id));
         }
-        addRenderableWidget(Dropdown.button(this, pair.get(1).x(), y, pair.get(1).w(), bh, Component.literal("Folder: "), folders,
+        addRenderableWidget(Dropdown.button(this, pair.get(1).x(), y, pair.get(1).w(), bh, Component.literal(Tr.s("ui.folder_prefix")), folders,
                 waypoint.folderId == null ? "" : waypoint.folderId, v -> waypoint.folderId = v.isEmpty() ? null : v));
         y += step;
 
@@ -173,8 +173,9 @@ public class WaypointEditScreen extends LumenScreen {
         applyName();
         minecraft.setScreenAndShow(new ChoiceDialog<>(this, Component.literal(Tr.s("ui.share_with")),
                 Component.literal(Tr.s("ui.share_with_hint", waypoint.name)), choices, player -> {
-            ClientNet.share(waypoint, List.of(player));
-            minecraft.player.sendSystemMessage(Component.literal(Tr.s("ui.share_requested", waypoint.name, player)));
+            boolean sent = ClientNet.share(waypoint, List.of(player));
+            minecraft.player.sendSystemMessage(Component.literal(sent ? Tr.s("ui.share_requested", waypoint.name, player)
+                    : Tr.s("ui.share_failed", waypoint.name)));
         }));
     }
 

@@ -68,9 +68,13 @@ public class ModConfig {
         if (!Files.isDirectory(old) || Files.exists(neu)) {
             return false;
         }
+        // Copy into a scratch folder and rename it at the end, so an interrupted copy is retried on the next start
+        // instead of leaving a half-copied config/lumenwaypoints that blocks the migration forever.
+        Path scratch = configDir.resolve("lumenwaypoints.migrating");
+        deleteTree(scratch);
         try (var walk = Files.walk(old)) {
             for (Path src : (Iterable<Path>) walk::iterator) {
-                Path dst = neu.resolve(old.relativize(src).toString());
+                Path dst = scratch.resolve(old.relativize(src).toString());
                 if (Files.isDirectory(src)) {
                     Files.createDirectories(dst);
                 } else {
@@ -78,13 +82,21 @@ public class ModConfig {
                 }
             }
         }
+        Files.createDirectories(scratch);
+        Files.move(scratch, neu);
         return true;
+    }
+
+    private static void deleteTree(Path dir) throws IOException {
+        if (!Files.exists(dir)) return;
+        try (var walk = Files.walk(dir)) {
+            for (Path p : (Iterable<Path>) walk.sorted(java.util.Comparator.reverseOrder())::iterator) Files.delete(p);
+        }
     }
 
     public static void save() {
         try {
-            Files.createDirectories(dir());
-            Files.writeString(dir().resolve("config.json"), GSON.toJson(instance));
+            SafeFiles.write(dir().resolve("config.json"), GSON.toJson(instance));
         } catch (IOException e) {
             System.err.println("[LumenWaypoints] Could not save config: " + e);
         }
@@ -101,13 +113,29 @@ public class ModConfig {
             if (Files.exists(file)) {
                 ModConfig loaded = GSON.fromJson(Files.readString(file), ModConfig.class);
                 if (loaded != null) {
+                    loaded.normalize();
                     instance = loaded;
                 }
             }
-            Files.createDirectories(dir());
-            Files.writeString(file, GSON.toJson(instance));
+            SafeFiles.write(file, GSON.toJson(instance));
         } catch (IOException | RuntimeException e) {
             System.err.println("[LumenWaypoints] Could not read config: " + e);
+            if (Files.exists(file)) SafeFiles.keepBroken(file);
         }
+    }
+
+    /** Replaces what a hand-edited file can leave null or out of range (an unknown enum name reads as null). */
+    public void normalize() {
+        if (this.distanceFormat == null) this.distanceFormat = DistanceFormat.METERS;
+        if (this.textBoldness == null) this.textBoldness = Boldness.NORMAL;
+        if (this.collapsedFolders == null) this.collapsedFolders = new java.util.ArrayList<>();
+        if (this.hiddenRemoteSources == null) this.hiddenRemoteSources = new java.util.ArrayList<>();
+        if (this.hiddenRemoteWaypoints == null) this.hiddenRemoteWaypoints = new java.util.ArrayList<>();
+        if (this.listSort == null) this.listSort = "NAME";
+        if (this.listDimension == null) this.listDimension = "here";
+        if (!(this.labelScale >= 0.1f && this.labelScale <= 10f)) this.labelScale = 1.0f;
+        if (!(this.iconScale >= 0.1f && this.iconScale <= 10f)) this.iconScale = 1.0f;
+        if (this.renderDistance < 0) this.renderDistance = 0;
+        if (this.hideNearbyDistance < 0) this.hideNearbyDistance = 0;
     }
 }

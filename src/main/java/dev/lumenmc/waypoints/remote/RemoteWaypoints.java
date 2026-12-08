@@ -146,6 +146,9 @@ public final class RemoteWaypoints {
         boolean srcHidden = this.hiddenSources.contains(sourceId);
         int n = 0;
         for (Remote r : list) {
+            // A third-party source can hand over anything: skip entries the renderer could not draw (they would throw
+            // every frame) instead of trusting them.
+            if (r == null || r.id() == null || r.name() == null || r.dimension() == null || r.icon() == null) continue;
             if (n++ >= MAX_PER_SOURCE) break;
             boolean hidden = srcHidden || this.hiddenWaypoints.contains(sourceId + "/" + r.id());
             out.add(new Entry(sourceId, sourceName, r, hidden));

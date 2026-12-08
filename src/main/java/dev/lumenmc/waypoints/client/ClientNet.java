@@ -69,10 +69,13 @@ public final class ClientNet {
     }
 
     /** Sends a share request to the server (it validates and delivers it). */
-    public static void share(Waypoint w, List<String> players) {
-        Remote r = new Remote("share", w.name, w.x, w.y, w.z, w.dimension, w.color & 0xFFFFFF,
-                w.icon.length() > 4 ? w.icon.substring(0, 4) : w.icon);
-        ClientPlayNetworking.send(new ShareWaypointPayload(r, List.copyOf(players)));
+    public static boolean share(Waypoint w, List<String> players) {
+        Remote r = ShareLogic.forSending(w.name, w.x, w.y, w.z, w.dimension, w.color, w.icon);
+        if (r == null || !canShare()) return false;
+        List<String> targets = players.stream().filter(p -> p != null && p.length() <= 32).limit(8).toList();
+        if (targets.isEmpty()) return false;
+        ClientPlayNetworking.send(new ShareWaypointPayload(r, targets));
+        return true;
     }
 
     /** Accepting turns the share into an ordinary local waypoint. Returns false if the share is gone. */

@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.12.2
+Bug pass.
+- Client without LumenUI: the mod no longer fails to load (a class referenced a LumenUI type while verifying). Screens go through one gate that shows a plain "needs LumenUI" message when it is missing or too old.
+- A waypoint or config file that cannot be parsed is now copied to `<name>.corrupt-<time>` before the next save would overwrite it; saves go through a temp file and an atomic move; null fields in hand-edited or imported files no longer cause NPEs; config values out of range are reset.
+- Legacy migration copies into a scratch folder and renames at the end, so an interrupted copy is retried instead of leaving a half config.
+- Sharing: the client cuts the name to 32 characters and removes control characters before sending (a longer name made the packet fail to encode and could drop the client); reconnecting no longer resets the per-hour limit; players without the mod no longer use up the sender's limit; the limit uses a monotonic clock; section signs (chat colour codes) are refused in shared and pushed names.
+- Remote sources: broken entries from third-party sources are skipped instead of throwing every frame; `ServerWaypointsApi.push` accepts a null list.
+- Edit screen labels (Dimension, Symbol, Folder) and the quick-add message are translated.
+
 ## 1.12.1
 - Keybinds are now unbound by default; assign them in Controls.
 

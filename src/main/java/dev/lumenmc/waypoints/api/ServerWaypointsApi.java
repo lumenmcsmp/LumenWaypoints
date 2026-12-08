@@ -44,12 +44,13 @@ public final class ServerWaypointsApi {
     private static boolean send(ServerPlayer player, String channel, boolean full, List<Remote> waypoints) {
         if (!RemoteWaypointsSyncPayload.validChannel(channel)) return false;
         if (RemoteWaypointsSyncPayload.PLACES.equals(channel) && !ServerConfig.get().placesAsWaypoints) return false;
-        if (!canPush(player)) return false;
+        if (waypoints == null || !canPush(player)) return false;
         var server = player.level().getServer();
         List<Remote> clean = new ArrayList<>();
         for (Remote r : waypoints) {
+            if (clean.size() >= 512) break;
             Remote c = ShareLogic.sanitize(r, d -> dimensionExists(server, d));
-            if (c != null && clean.size() < 512) clean.add(c);
+            if (c != null) clean.add(c);
         }
         ServerPlayNetworking.send(player, new RemoteWaypointsSyncPayload(RemoteWaypointsSyncPayload.VERSION, channel, full, clean));
         return true;

@@ -91,13 +91,53 @@ public final class ShareLogic {
         return true;
     }
 
+    /**
+     * Drops the sender's history once it has all expired. Called when a player disconnects: the recent entries must
+     * stay, or relogging would reset the per-hour limit.
+     */
     public void forget(UUID player) {
-        this.history.remove(player);
+        ArrayDeque<Long> times = this.history.get(player);
+        if (times == null) return;
+        long now = this.clock.getAsLong();
+        while (!times.isEmpty() && now - times.peekFirst() >= HOUR_MS) times.removeFirst();
+        if (times.isEmpty()) this.history.remove(player);
+    }
+
+    /** Frees the history of every sender whose entries have all expired (cheap; called now and then). */
+    public void pruneExpired() {
+        long now = this.clock.getAsLong();
+        this.history.values().removeIf(t -> {
+            while (!t.isEmpty() && now - t.peekFirst() >= HOUR_MS) t.removeFirst();
+            return t.isEmpty();
+        });
+    }
+
+    public int trackedSenders() {
+        return this.history.size();
+    }
+
+    /**
+     * Builds the waypoint a client sends to share a local one: the name is cut to 32 characters and stripped of control
+     * characters, the icon to 4, and the colour masked; null if it still cannot be sent (empty name, dimension id too
+     * long). Without this the packet would not even encode (strings have hard caps) and the client would be kicked.
+     */
+    public static @Nullable Remote forSending(String name, int x, int y, int z, String dimension, int color, @Nullable String icon) {
+        if (name == null || dimension == null || dimension.length() > 64) return null;
+        StringBuilder n = new StringBuilder();
+        for (int i = 0; i < name.length() && n.length() < MAX_NAME; i++) {
+            char c = name.charAt(i);
+            if (!hasControl(String.valueOf(c))) n.append(c);
+        }
+        String clean = n.toString().strip();
+        if (clean.isEmpty()) return null;
+        String ic = icon == null ? "" : icon;
+        if (ic.length() > 4 || hasControl(ic)) ic = "";
+        return new Remote("share", clean, x, y, z, dimension, color & 0xFFFFFF, ic);
     }
 
     /**
      * Returns a cleaned copy of {@code r}, or null if it is not acceptable: name 1..32 chars without control
-     * characters, coordinates within +-30M (Y within +-4096), a dimension that exists, RGB color, short icon.
+     * characters or section signs (chat colour codes), coordinates within +-30M (Y within +-4096), a dimension that exists, RGB color, short icon.
      */
     public static @Nullable Remote sanitize(@Nullable Remote r, Predicate<String> dimensionOk) {
         if (r == null || r.id() == null || r.name() == null || r.dimension() == null) return null;
@@ -116,7 +156,7 @@ public final class ShareLogic {
     private static boolean hasControl(String s) {
         for (int i = 0; i < s.length(); i++) {
             char c = s.charAt(i);
-            if (c < 0x20 || c == 0x7f || (c >= 0x80 && c < 0xa0) || Character.isISOControl(c)) return true;
+            if (c == '\u00a7' || c < 0x20 || c == 0x7f || (c >= 0x80 && c < 0xa0) || Character.isISOControl(c)) return true;
         }
         return false;
     }

@@ -74,6 +74,9 @@ class ShareLogicTest {
         assertEquals(ShareLogic.Result.RATE_LIMITED, share(good, "ana").result());
         now.addAndGet(2_000); // all entries are older than an hour now
         assertEquals(ShareLogic.Result.OK, share(good, "ana", "bob", "cy").result());
+        logic.forget(me); // a disconnect must not reset the limit
+        assertEquals(ShareLogic.Result.RATE_LIMITED, share(good, "ana").result());
+        now.addAndGet(3_600_000);
         logic.forget(me);
         assertEquals(ShareLogic.Result.OK, share(good, "ana").result());
     }

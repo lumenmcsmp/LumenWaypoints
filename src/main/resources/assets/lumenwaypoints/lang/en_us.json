@@ -143,5 +143,10 @@
   "lumenwaypoints.server.share_no_targets": "None of those players is online.",
   "lumenwaypoints.server.share_rate_limited": "You are sharing too many waypoints. Try again later.",
   "lumenwaypoints.server.share_no_mod": "Those players do not have LumenWaypoints, so they cannot receive it.",
-  "lumenwaypoints.server.share_sent": "Waypoint sent to %s."
+  "lumenwaypoints.server.share_sent": "Waypoint sent to %s.",
+  "lumenwaypoints.ui.dimension_prefix": "Dimension: ",
+  "lumenwaypoints.ui.symbol_prefix": "Symbol: ",
+  "lumenwaypoints.ui.folder_prefix": "Folder: ",
+  "lumenwaypoints.ui.share_failed": "Could not share \"%s\": it needs a name of up to 32 characters and a valid dimension.",
+  "lumenwaypoints.ui.needs_lumenui": "LumenWaypoints needs the LumenUI mod (0.3.0 or newer) to show its screens. Put LumenUI in your mods folder."
 }

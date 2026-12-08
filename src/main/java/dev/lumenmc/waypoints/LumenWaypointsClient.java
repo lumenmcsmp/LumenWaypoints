@@ -6,7 +6,6 @@ import dev.lumenmc.waypoints.data.Dimensions;
 import dev.lumenmc.waypoints.data.ModConfig;
 import dev.lumenmc.waypoints.data.Waypoint;
 import dev.lumenmc.waypoints.data.WaypointStore;
-import dev.lumenmc.waypoints.gui.WaypointListScreen;
 import dev.lumenmc.waypoints.render.WaypointRenderer;
 import dev.lumenmc.waypoints.share.ChatShare;
 import net.fabricmc.api.ClientModInitializer;
@@ -84,10 +83,10 @@ public class LumenWaypointsClient implements ClientModInitializer {
         }
         if (openRequested) {
             openRequested = false;
-            mc.setScreenAndShow(WaypointListScreen.create());
+            dev.lumenmc.waypoints.gui.UiGate.openList();
         }
         while (openKey.consumeClick()) {
-            if (mc.gui.screen() == null) mc.setScreenAndShow(WaypointListScreen.create());
+            if (mc.gui.screen() == null) dev.lumenmc.waypoints.gui.UiGate.openList();
         }
         while (flyLookedKey.consumeClick()) {
             if (mc.gui.screen() == null) flyToLooked(mc);
@@ -96,7 +95,7 @@ public class LumenWaypointsClient implements ClientModInitializer {
             if (mc.gui.screen() == null && WaypointStore.get().isLoaded()) {
                 Waypoint w = createHere("Waypoint " + (WaypointStore.get().waypoints().size() + 1));
                 WaypointStore.get().add(w);
-                mc.player.sendSystemMessage(Component.literal("[LumenWaypoints] Saved " + w.name));
+                mc.player.sendSystemMessage(Component.literal("[LumenWaypoints] " + Tr.s("ui.saved", w.name)));
             }
         }
     }

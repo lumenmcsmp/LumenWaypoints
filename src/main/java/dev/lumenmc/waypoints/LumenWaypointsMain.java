@@ -24,7 +24,7 @@ import java.util.List;
  */
 public class LumenWaypointsMain implements ModInitializer {
     private static final ShareLogic SHARING = new ShareLogic(
-            () -> ServerConfig.get().waypointSharing, () -> ServerConfig.get().maxSharesPerHour, System::currentTimeMillis);
+            () -> ServerConfig.get().waypointSharing, () -> ServerConfig.get().maxSharesPerHour, () -> System.nanoTime() / 1_000_000L); // monotonic: a wall clock jump must not freeze the limit
 
     @Override
     public void onInitialize() {
@@ -42,15 +42,28 @@ public class LumenWaypointsMain implements ModInitializer {
             }
         });
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> SHARING.forget(handler.getPlayer().getUUID()));
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> SHARING.pruneExpired());
     }
 
     /** Validates a share request and delivers it to the online targets that have the mod. */
     public static void handleShare(MinecraftServer server, ServerPlayer sender, ShareWaypointPayload payload) {
+        List<String> withoutMod = new ArrayList<>();
         ShareLogic.Outcome out = SHARING.process(sender.getUUID(), sender.getGameProfile().name(), payload,
                 typed -> {
                     ServerPlayer target = server.getPlayerList().getPlayerByName(typed);
-                    return target == null ? null : target.getGameProfile().name();
+                    if (target == null) return null;
+                    // Players without the mod cannot receive it, so they must not eat the sender's hourly budget.
+                    if (!ServerPlayNetworking.canSend(target, SharedWaypointPayload.TYPE)) {
+                        withoutMod.add(target.getGameProfile().name());
+                        return null;
+                    }
+                    return target.getGameProfile().name();
                 }, dim -> ServerWaypointsApi.dimensionExists(server, dim));
+        if (out.result() == ShareLogic.Result.NO_TARGETS && !withoutMod.isEmpty()) {
+            sender.sendSystemMessage(Component.translatableWithFallback("lumenwaypoints.server.share_no_mod",
+                    "Those players do not have LumenWaypoints, so they cannot receive it."));
+            return;
+        }
         if (out.result() != ShareLogic.Result.OK) {
             sender.sendSystemMessage(Component.translatableWithFallback("lumenwaypoints.server.share_" + out.result().name().toLowerCase(),
                     switch (out.result()) {

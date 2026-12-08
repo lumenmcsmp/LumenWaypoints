@@ -26,6 +26,7 @@ public final class WaypointStore {
 
     private Data data = new Data();
     private @Nullable String key;
+    private @Nullable Path path;
 
     public static WaypointStore get() {
         return INSTANCE;
@@ -40,15 +41,27 @@ public final class WaypointStore {
     }
 
     public void load(String key) {
+        load(key, ModConfig.dir().resolve("worlds").resolve(key + ".json"));
+    }
+
+    /** Loads (and from now on saves to) {@code file}; the key only marks the store as loaded. */
+    public void load(String key, Path file) {
         this.key = key;
+        this.path = file;
         this.data = new Data();
-        Path file = file();
         try {
             if (Files.exists(file)) {
                 Data loaded = GSON.fromJson(Files.readString(file), Data.class);
                 if (loaded != null) {
                     if (loaded.folders == null) loaded.folders = new ArrayList<>();
                     if (loaded.waypoints == null) loaded.waypoints = new ArrayList<>();
+                    loaded.waypoints.removeIf(java.util.Objects::isNull);
+                    loaded.folders.removeIf(java.util.Objects::isNull);
+                    for (Waypoint w : loaded.waypoints) normalize(w);
+                    for (Folder f : loaded.folders) {
+                        if (f.id == null) f.id = java.util.UUID.randomUUID().toString();
+                        if (f.name == null) f.name = "Folder";
+                    }
                     this.data = loaded;
                     repairDuplicateIds();
                     migrateFolders();
@@ -56,7 +69,16 @@ public final class WaypointStore {
             }
         } catch (IOException | RuntimeException e) {
             System.err.println("[LumenWaypoints] Could not read " + file + ": " + e);
+            if (Files.exists(file)) SafeFiles.keepBroken(file);
         }
+    }
+
+    /** Fills in what a hand-edited or foreign file can leave null, so nothing downstream needs a null check. */
+    static void normalize(Waypoint w) {
+        if (w.name == null) w.name = "Waypoint";
+        if (w.dimension == null || w.dimension.isBlank()) w.dimension = Dimensions.OVERWORLD;
+        if (w.icon == null || w.icon.isEmpty()) w.icon = Waypoint.ICONS[0];
+        if (w.id == null) w.id = java.util.UUID.randomUUID().toString();
     }
 
     /** Files written by older versions or imported from other mods can contain duplicate ids; give them new ones. */
@@ -72,6 +94,7 @@ public final class WaypointStore {
 
     public void unload() {
         this.key = null;
+        this.path = null;
         this.data = new Data();
     }
 
@@ -84,15 +107,14 @@ public final class WaypointStore {
             return;
         }
         try {
-            Files.createDirectories(ModConfig.dir().resolve("worlds"));
-            Files.writeString(file(), GSON.toJson(this.data));
+            SafeFiles.write(file(), GSON.toJson(this.data));
         } catch (IOException e) {
             System.err.println("[LumenWaypoints] Could not save waypoints: " + e);
         }
     }
 
     private Path file() {
-        return ModConfig.dir().resolve("worlds").resolve(this.key + ".json");
+        return this.path;
     }
 
     public void add(Waypoint waypoint) {
@@ -233,11 +255,16 @@ public final class WaypointStore {
         }
         if (in.folders != null) {
             for (Folder f : in.folders) {
+                if (f == null) continue;
+                if (f.id == null) f.id = java.util.UUID.randomUUID().toString();
+                if (f.name == null) f.name = "Folder";
                 if (folder(f.id) == null) this.data.folders.add(f);
             }
         }
         int imported = 0;
         for (Waypoint w : in.waypoints) {
+            if (w == null) continue;
+            normalize(w);
             if (!exists(w)) {
                 if (w.id == null || this.data.waypoints.stream().anyMatch(o -> o.id.equals(w.id))) {
                     w.id = java.util.UUID.randomUUID().toString();

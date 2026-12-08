@@ -1,8 +1,9 @@
 {
   "schemaVersion": 1,
-  "id": "openwaypoints",
+  "id": "lumenwaypoints",
   "version": "${version}",
-  "name": "OpenWaypoints",
+  "provides": ["openwaypoints"],
+  "name": "LumenWaypoints",
   "description": "Simple, open source waypoints for Minecraft 26.3: beam, label and block outline in the world, folders, colors, glyph or item/block icons, a searchable list, chat sharing with a click to add, and JSON import/export. Client-side only.\n\nReport issues to: https://github.com/lumenmcsmp/OpenWaypoints/issues",
   "authors": [
     "LumenMC"
@@ -16,10 +17,10 @@
   "environment": "client",
   "entrypoints": {
     "client": [
-      "dev.leivur.openwaypoints.OpenWaypointsClient"
+      "dev.lumenmc.waypoints.LumenWaypointsClient"
     ],
     "modmenu": [
-      "dev.leivur.openwaypoints.ModMenuIntegration"
+      "dev.lumenmc.waypoints.ModMenuIntegration"
     ]
   },
   "depends": {
@@ -27,9 +28,9 @@
     "minecraft": "~26.3-",
     "java": ">=25",
     "fabric-api": "*",
-    "leivurui": ">=0.1.8"
+    "lumenui": ">=0.3.0"
   },
-  "icon": "assets/openwaypoints/icon.png",
+  "icon": "assets/lumenwaypoints/icon.png",
   "suggests": {
     "modmenu": "*"
   }

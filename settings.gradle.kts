@@ -7,4 +7,4 @@ pluginManagement {
     }
 }
 
-rootProject.name = "OpenWaypoints"
+rootProject.name = "LumenWaypoints"

@@ -3,9 +3,9 @@ plugins {
     `maven-publish`
 }
 
-group = "dev.leivur"
+group = "dev.lumenmc"
 version = "${property("mod.version")}+${property("deps.minecraft")}"
-base.archivesName = "openwaypoints"
+base.archivesName = "lumenwaypoints"
 
 repositories {
     mavenCentral()
@@ -23,9 +23,9 @@ dependencies {
     implementation("net.fabricmc.fabric-api:fabric-api:${property("deps.fabric_api")}")
     compileOnly("com.terraformersmc:modmenu:${property("deps.modmenu")}")
     runtimeOnly("com.terraformersmc:modmenu:${property("deps.modmenu")}")
-    // LeivurUI: shared GUI library. Release jar in libs/, not committed; see README.
-    compileOnly(files("libs/leivurui-${property("deps.leivurui")}+${property("deps.minecraft")}.jar"))
-    runtimeOnly(files("libs/leivurui-${property("deps.leivurui")}+${property("deps.minecraft")}.jar"))
+    // LumenUI: shared GUI library. Release jar in libs/, not committed; see README.
+    compileOnly(files("libs/lumenui-${property("deps.lumenui")}+${property("deps.minecraft")}.jar"))
+    runtimeOnly(files("libs/lumenui-${property("deps.lumenui")}+${property("deps.minecraft")}.jar"))
 }
 
 java {
@@ -46,7 +46,7 @@ tasks.test {
 fabricApi {
     configureTests {
         createSourceSet = true
-        modId = "openwaypoints-gametest"
+        modId = "lumenwaypoints-gametest"
         enableClientGameTests = true
         eula = true
         clearRunDirectory = true
@@ -56,7 +56,7 @@ fabricApi {
 publishing {
     publications {
         create<MavenPublication>("mavenJava") {
-            artifactId = "openwaypoints"
+            artifactId = "lumenwaypoints"
             from(components["java"])
         }
     }

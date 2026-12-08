@@ -1,14 +1,16 @@
-# OpenWaypoints
+# LumenWaypoints
 
-![OpenWaypoints in game](docs/thumbnail.png)
+![LumenWaypoints](docs/thumbnail.png)
 
 A simple, open source waypoint mod for Fabric (Minecraft 26.3). Client-side only: no server install needed.
 
 **Report issues to:** https://github.com/lumenmcsmp/OpenWaypoints/issues
 
+**Renamed from OpenWaypoints** (1.11.0). Mod id is now `lumenwaypoints`, Java package `dev.lumenmc.waypoints`. On first start your `config/openwaypoints/` folder (settings and every world's waypoints) is copied once to `config/lumenwaypoints/`; the old folder is kept. Saved button positions from the old id are lost. The old `/openwaypoints` command, the `openwaypoints:flight` entrypoint, the `openwaypoints` mod id (via `provides`) and the old `dev.leivur.openwaypoints.api` classes still work for OpenAutopilot.
+
 An independent, from-scratch alternative inspired by the feature set of wWaypoints. It shares no code with it.
 
-**Requires [LeivurUI](https://github.com/lumenmcsmp/LeivurUI)** (shared GUI library) next to this mod in `mods/`. To build from source, put `leivurui-<version>+26.3.jar` (built from the LeivurUI repo) in `libs/`.
+**Requires [LumenUI](https://github.com/lumenmcsmp/LeivurUI)** (0.3.0 or newer, shared GUI library) next to this mod in `mods/`. To build from source, put `lumenui-<version>+26.3.jar` (built from the LumenUI repo) in `libs/`.
 
 ## Features
 - Beam, block outline and floating label (icon, name, distance) in the world
@@ -29,19 +31,19 @@ An independent, from-scratch alternative inspired by the feature set of wWaypoin
 
 (Both are rebindable in Controls.)
 
-## Commands (`/openwaypoints`, alias `/wp`)
+## Commands (`/lumenwaypoints`, alias `/wp`)
 - `/wp` or `/wp open`: open the list
 - `/wp add <name>`: save a waypoint at your position
 - `/wp addat <x> <y> <z> <name>`: save a waypoint at exact coordinates
 - `/wp remove <name>`
 - `/wp share <name> [player]`: public chat, or a private `/msg` if a player is given
-- `/wp export`: write all waypoints to `config/openwaypoints/exports/`
+- `/wp export`: write all waypoints to `config/lumenwaypoints/exports/`
 - `/wp import <file>`: import a JSON file (looked up in `exports/`, `import/`, or an absolute path)
 
-The Import button in the list imports every `.json` file in `config/openwaypoints/import/`.
+The Import button in the list imports every `.json` file in `config/lumenwaypoints/import/`.
 
 ## Options
-Open them from Mod Menu, or with the **Options** button in the waypoint list: show or hide the beam, outline, label and icon; distance and coordinates in the label (optional); draw the outline, label and icon through blocks (or not; icons are hidden behind blocks by default); hide waypoints farther or closer than N blocks; text size, icon size and text style (normal, bold, extra bold); distance format (meters or km); Overworld/Nether x8 conversion. Labels use the vanilla nametag renderer and are hidden with F1. Stored in `config/openwaypoints/config.json`.
+Open them from Mod Menu, or with the **Options** button in the waypoint list: show or hide the beam, outline, label and icon; distance and coordinates in the label (optional); draw the outline, label and icon through blocks (or not; icons are hidden behind blocks by default); hide waypoints farther or closer than N blocks; text size, icon size and text style (normal, bold, extra bold); distance format (meters or km); Overworld/Nether x8 conversion. Labels use the vanilla nametag renderer and are hidden with F1. Stored in `config/lumenwaypoints/config.json`.
 
 ## Building
 ```
@@ -56,12 +58,12 @@ MIT licensed.
 If a flight mod that implements `FlightController` is installed (for example [OpenAutopilot](https://github.com/lumenmcsmp/OpenAutopilot)), the waypoint list gets a **Fly to...** dropdown (waypoints of your current dimension, nearest first) and a **Stop** button. Pick a waypoint and the mod takes off, flies there and lands. Without such a mod these controls do not appear.
 
 ## API for other mods
-`dev.leivur.openwaypoints.api.OpenWaypointsApi` is a small read-only API (client side) for mods that want to use your waypoints:
+`dev.lumenmc.waypoints.api.LumenWaypointsApi` is a small read-only API (client side) for mods that want to use your waypoints:
 
 - `flyable()`: waypoints of the dimension the player is in (coordinates converted if the Overworld/Nether x8 option is on)
 - `find(name)`: one of those by name, case-insensitive
 - `dimensionOfOther(name)`: the dimension of a same-named waypoint that is **not** usable from here, or `null`
 
-`FlightController` (registered as the Fabric entrypoint `openwaypoints:flight`) lets a flight mod plug into the list: `flyTo(name, x, z)`, `isActive()`, `stop()`.
+`FlightController` (registered as the Fabric entrypoint `lumenwaypoints:flight`) lets a flight mod plug into the list: `flyTo(name, x, z)`, `isActive()`, `stop()`.
 
-Add it as a compile-only dependency (`dev.leivur:openwaypoints`, publish to your local Maven with `./gradlew publishToMavenLocal`) and keep it optional by checking `FabricLoader.getInstance().isModLoaded("openwaypoints")` before touching the API classes.
+Add it as a compile-only dependency (`dev.lumenmc:lumenwaypoints`, publish to your local Maven with `./gradlew publishToMavenLocal`) and keep it optional by checking `FabricLoader.getInstance().isModLoaded("lumenwaypoints")` before touching the API classes.

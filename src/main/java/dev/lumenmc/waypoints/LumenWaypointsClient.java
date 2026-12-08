@@ -39,9 +39,9 @@ public class LumenWaypointsClient implements ClientModInitializer {
 
         KeyMapping.Category category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(MOD_ID, "main"));
         openKey = KeyMappingHelper.registerKeyMapping(
-                new KeyMapping("key.lumenwaypoints.open", InputConstants.Type.KEYBOARD, InputConstants.KEY_B, category));
+                new KeyMapping("key.lumenwaypoints.open", InputConstants.Type.KEYBOARD, InputConstants.UNKNOWN.getValue(), category));
         quickAddKey = KeyMappingHelper.registerKeyMapping(
-                new KeyMapping("key.lumenwaypoints.quick_add", InputConstants.Type.KEYBOARD, InputConstants.KEY_N,
+                new KeyMapping("key.lumenwaypoints.quick_add", InputConstants.Type.KEYBOARD, InputConstants.UNKNOWN.getValue(),
                         category));
         flyLookedKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.lumenwaypoints.fly_looked",
                 InputConstants.Type.KEYBOARD, InputConstants.UNKNOWN.getValue(), category));

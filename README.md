@@ -28,10 +28,10 @@ An independent, from-scratch alternative inspired by the feature set of wWaypoin
 ## Controls
 | Key | Action |
 | --- | --- |
-| `B` | Open the waypoint list |
-| `N` | Save a waypoint where you stand |
+| (unbound) | Open the waypoint list |
+| (unbound) | Save a waypoint where you stand |
 
-(Both are rebindable in Controls.)
+Keybinds are unbound by default; assign them in Controls.
 
 ## Commands (`/lumenwaypoints`, alias `/wp`)
 - `/wp` or `/wp open`: open the list

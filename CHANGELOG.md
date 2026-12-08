@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.12.1
+- Keybinds are now unbound by default; assign them in Controls.
+
 ## 1.12.0
 - Remote waypoints: `api.remote.RemoteWaypointSource` and `LumenWaypointsApi.registerRemoteSource`; remote waypoints are merged into `flyable()`/`find()` (`Point.remote`, `Point.sourceId`), drawn in the world and listed tagged `[server]`. In memory only; the player can hide a source or a single waypoint (saved per source id).
 - Own network channel (`lumenwaypoints:sync_v1`, `share_v1`, `shared_v1`): servers push waypoints, players share waypoints with consent (Accept/Reject in chat and in the new Server screen).

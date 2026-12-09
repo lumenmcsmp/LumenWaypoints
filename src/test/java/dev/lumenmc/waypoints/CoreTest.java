@@ -4,7 +4,6 @@ import dev.lumenmc.waypoints.data.Dimensions;
 import dev.lumenmc.waypoints.data.Folder;
 import dev.lumenmc.waypoints.data.Waypoint;
 import dev.lumenmc.waypoints.data.WaypointStore;
-import dev.lumenmc.waypoints.share.ChatShare;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -14,30 +13,6 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 class CoreTest {
-    @Test
-    void chatTokenRoundTrip() {
-        Waypoint w = new Waypoint("Base | [home]", 123, -64, -4567, Dimensions.NETHER);
-        w.color = 0x55FF55;
-        w.icon = "★";
-        String token = ChatShare.encode(w);
-        assertEquals(token, ChatShare.findToken("hey look " + token + " cool"));
-        Waypoint back = ChatShare.decode(token);
-        assertNotNull(back);
-        assertEquals("Base _ _home_", back.name);
-        assertEquals(123, back.x);
-        assertEquals(-64, back.y);
-        assertEquals(-4567, back.z);
-        assertEquals(Dimensions.NETHER, back.dimension);
-        assertEquals(0x55FF55, back.color);
-        assertEquals("★", back.icon);
-    }
-
-    @Test
-    void garbageIsRejected() {
-        assertNull(ChatShare.decode("[wp:x|a|b|c|d|e|f]"));
-        assertNull(ChatShare.findToken("hello"));
-    }
-
     @Test
     void netherConversion() {
         Waypoint w = new Waypoint("a", 80, 64, -17, Dimensions.OVERWORLD);

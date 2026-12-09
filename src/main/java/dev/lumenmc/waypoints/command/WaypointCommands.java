@@ -12,6 +12,7 @@ import dev.lumenmc.waypoints.data.ModConfig;
 import dev.lumenmc.waypoints.data.Waypoint;
 import dev.lumenmc.waypoints.data.WaypointStore;
 import dev.lumenmc.waypoints.share.ChatShare;
+import dev.lumenmc.waypoints.share.ShareText;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.network.chat.Component;
@@ -107,7 +108,7 @@ public final class WaypointCommands {
                         })))
                 .then(ClientCommands.literal("addshared")
                         .then(ClientCommands.argument("token", StringArgumentType.greedyString()).executes(ctx -> {
-                            Waypoint w = ChatShare.decode(StringArgumentType.getString(ctx, "token"));
+                            Waypoint w = ShareText.decode(StringArgumentType.getString(ctx, "token"));
                             if (w == null) {
                                 ctx.getSource().sendError(Component.literal(Tr.s("ui.invalid_waypoint")));
                                 return 0;

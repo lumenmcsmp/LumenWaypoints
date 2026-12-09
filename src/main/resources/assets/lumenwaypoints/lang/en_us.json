@@ -142,7 +142,6 @@
   "lumenwaypoints.server.share_invalid": "That waypoint cannot be shared.",
   "lumenwaypoints.server.share_no_targets": "None of those players is online.",
   "lumenwaypoints.server.share_rate_limited": "You are sharing too many waypoints. Try again later.",
-  "lumenwaypoints.server.share_no_mod": "Those players do not have LumenWaypoints, so they cannot receive it.",
   "lumenwaypoints.server.share_sent": "Waypoint sent to %s.",
   "lumenwaypoints.ui.dimension_prefix": "Dimension: ",
   "lumenwaypoints.ui.symbol_prefix": "Symbol: ",

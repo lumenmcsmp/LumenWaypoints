@@ -8,6 +8,7 @@ import dev.lumenmc.waypoints.data.Waypoint;
 import dev.lumenmc.waypoints.data.WaypointStore;
 import dev.lumenmc.waypoints.render.WaypointRenderer;
 import dev.lumenmc.waypoints.share.ChatShare;
+import dev.lumenmc.waypoints.share.ShareText;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -57,19 +58,17 @@ public class LumenWaypointsClient implements ClientModInitializer {
             if (sender != null && mc.player != null && sender.id().equals(mc.player.getUUID())) {
                 return;
             }
-            offerIfShared(message.getString());
+            ShareText.Found found = ShareText.find(message.getString());
+            if (found != null) {
+                ChatShare.offer(found);
+            }
         });
-        ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
-            if (!overlay) offerIfShared(message.getString());
+        // System messages (servers that restyle chat send it this way) get the button on the same line.
+        ClientReceiveMessageEvents.MODIFY_GAME.register((message, overlay) -> {
+            ShareText.Found found = overlay ? null : ShareText.find(message.getString());
+            return found == null ? message : Component.empty().append(message)
+                    .append(Component.literal(" ")).append(ChatShare.addButton(found.text()));
         });
-    }
-
-    private static void offerIfShared(String text) {
-        String token = ChatShare.findToken(text);
-        Waypoint w = token == null ? null : ChatShare.decode(token);
-        if (w != null) {
-            ChatShare.offer(w, token);
-        }
     }
 
     /** Opens the list screen on the next tick (commands run while the chat screen is still closing). */

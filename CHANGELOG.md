@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.13.0
+- Chat sharing now sends a readable line (`⌂ Iron base · Overworld · 120, 64, -340`) instead of the `[wp:...]` token. Clients with the mod get `[+ Add]`; the old token is still accepted.
+- Share with...: players without the mod now receive the readable line (it counts toward the hourly limit).
+- Names lose section signs, control and invisible direction characters before being sent.
+
 ## 1.12.2
 Bug pass.
 - Client without LumenUI: the mod no longer fails to load (a class referenced a LumenUI type while verifying). Screens go through one gate that shows a plain "needs LumenUI" message when it is missing or too old.

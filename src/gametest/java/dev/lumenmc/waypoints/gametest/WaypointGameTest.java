@@ -12,6 +12,7 @@ import dev.lumenmc.waypoints.gui.OptionsScreen;
 import dev.lumenmc.waypoints.gui.WaypointEditScreen;
 import dev.lumenmc.waypoints.gui.WaypointListScreen;
 import dev.lumenmc.waypoints.share.ChatShare;
+import dev.lumenmc.waypoints.share.ShareText;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -105,7 +106,7 @@ public class WaypointGameTest implements FabricClientGameTest {
             // Chat share: simulate receiving a token and see the clickable offer.
             context.runOnClient(mc -> {
                 Waypoint shared = new Waypoint("Shared spot", 100, 70, 100, "minecraft:overworld");
-                ChatShare.offer(shared, ChatShare.encode(shared));
+                ChatShare.offer(ShareText.find(ShareText.encode(shared)));
             });
             context.waitTicks(5);
             context.takeScreenshot("2-chat-offer");
@@ -150,14 +151,14 @@ public class WaypointGameTest implements FabricClientGameTest {
 
             // The clickable "[+ Add]" runs this command.
             context.runOnClient(mc -> mc.getConnection().sendCommand("lumenwaypoints addshared "
-                    + ChatShare.encode(new Waypoint("Shared spot", 100, 70, 100, "minecraft:overworld"))));
+                    + ShareText.encode(new Waypoint("Shared spot", 100, 70, 100, "minecraft:overworld"))));
             context.waitTicks(5);
             if (WaypointStore.get().waypoints().size() != 6) {
                 throw new AssertionError("addshared failed, have " + WaypointStore.get().waypoints().size());
             }
             // Sharing again must not duplicate.
             context.runOnClient(mc -> mc.getConnection().sendCommand("wp addshared "
-                    + ChatShare.encode(new Waypoint("Shared spot", 100, 70, 100, "minecraft:overworld"))));
+                    + ShareText.encode(new Waypoint("Shared spot", 100, 70, 100, "minecraft:overworld"))));
             context.waitTicks(5);
             if (WaypointStore.get().waypoints().size() != 6) {
                 throw new AssertionError("duplicate added");

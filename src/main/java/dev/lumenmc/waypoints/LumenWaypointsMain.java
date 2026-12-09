@@ -1,11 +1,14 @@
 package dev.lumenmc.waypoints;
 
 import dev.lumenmc.waypoints.api.ServerWaypointsApi;
+import dev.lumenmc.waypoints.api.remote.Remote;
+import dev.lumenmc.waypoints.data.Waypoint;
 import dev.lumenmc.waypoints.net.RemoteWaypointsSyncPayload;
 import dev.lumenmc.waypoints.net.ShareWaypointPayload;
 import dev.lumenmc.waypoints.net.SharedWaypointPayload;
 import dev.lumenmc.waypoints.server.ServerConfig;
 import dev.lumenmc.waypoints.server.ShareLogic;
+import dev.lumenmc.waypoints.share.ShareText;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
@@ -17,6 +20,7 @@ import net.minecraft.server.level.ServerPlayer;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 
 /**
  * Common entrypoint (runs on dedicated servers, in single player and on clients): registers the network channel and the
@@ -45,25 +49,13 @@ public class LumenWaypointsMain implements ModInitializer {
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> SHARING.pruneExpired());
     }
 
-    /** Validates a share request and delivers it to the online targets that have the mod. */
+    /** Validates a share request and delivers it to the online targets, with or without the mod. */
     public static void handleShare(MinecraftServer server, ServerPlayer sender, ShareWaypointPayload payload) {
-        List<String> withoutMod = new ArrayList<>();
         ShareLogic.Outcome out = SHARING.process(sender.getUUID(), sender.getGameProfile().name(), payload,
                 typed -> {
                     ServerPlayer target = server.getPlayerList().getPlayerByName(typed);
-                    if (target == null) return null;
-                    // Players without the mod cannot receive it, so they must not eat the sender's hourly budget.
-                    if (!ServerPlayNetworking.canSend(target, SharedWaypointPayload.TYPE)) {
-                        withoutMod.add(target.getGameProfile().name());
-                        return null;
-                    }
-                    return target.getGameProfile().name();
+                    return target == null ? null : target.getGameProfile().name();
                 }, dim -> ServerWaypointsApi.dimensionExists(server, dim));
-        if (out.result() == ShareLogic.Result.NO_TARGETS && !withoutMod.isEmpty()) {
-            sender.sendSystemMessage(Component.translatableWithFallback("lumenwaypoints.server.share_no_mod",
-                    "Those players do not have LumenWaypoints, so they cannot receive it."));
-            return;
-        }
         if (out.result() != ShareLogic.Result.OK) {
             sender.sendSystemMessage(Component.translatableWithFallback("lumenwaypoints.server.share_" + out.result().name().toLowerCase(),
                     switch (out.result()) {
@@ -77,14 +69,23 @@ public class LumenWaypointsMain implements ModInitializer {
         List<String> sent = new ArrayList<>();
         for (String name : out.delivered()) {
             ServerPlayer target = server.getPlayerList().getPlayerByName(name);
-            if (target != null && ServerPlayNetworking.canSend(target, SharedWaypointPayload.TYPE)) {
-                ServerPlayNetworking.send(target, new SharedWaypointPayload(sender.getGameProfile().name(), out.waypoint()));
-                sent.add(name);
-            }
+            if (target == null) continue;
+            deliver(sender.getGameProfile().name(), out.waypoint(), ServerPlayNetworking.canSend(target, SharedWaypointPayload.TYPE),
+                    payloadOut -> ServerPlayNetworking.send(target, payloadOut), target::sendSystemMessage);
+            sent.add(name);
         }
-        sender.sendSystemMessage(sent.isEmpty()
-                ? Component.translatableWithFallback("lumenwaypoints.server.share_no_mod",
-                "Those players do not have LumenWaypoints, so they cannot receive it.")
-                : Component.translatableWithFallback("lumenwaypoints.server.share_sent", "Waypoint sent to %s.", String.join(", ", sent)));
+        sender.sendSystemMessage(Component.translatableWithFallback("lumenwaypoints.server.share_sent", "Waypoint sent to %s.", String.join(", ", sent)));
+    }
+
+    /** Players with the mod get the payload (Accept/Reject); the rest get the readable line as a chat message. */
+    static void deliver(String from, Remote waypoint, boolean hasMod, Consumer<SharedWaypointPayload> payload, Consumer<Component> chat) {
+        if (hasMod) {
+            payload.accept(new SharedWaypointPayload(from, waypoint));
+            return;
+        }
+        Waypoint w = new Waypoint(waypoint.name(), waypoint.x(), waypoint.y(), waypoint.z(), waypoint.dimension());
+        w.icon = waypoint.icon();
+        String line = ShareText.encode(w);
+        if (line != null) chat.accept(Component.literal(from + ": " + line));
     }
 }

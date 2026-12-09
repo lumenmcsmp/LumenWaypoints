@@ -33,7 +33,7 @@
     "fabric-api": "*"
   },
   "recommends": {
-    "lumenui": ">=0.3.0"
+    "lumenui": ">=0.4.1"
   },
   "icon": "assets/lumenwaypoints/icon.png",
   "suggests": {

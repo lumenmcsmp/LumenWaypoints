@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.13.1
+- The waypoint list no longer leaves a blank gap before names without an item icon, and long names end in "..." instead of being cut off.
+- Server waypoints hide the Delete/Share/Edit buttons they cannot use (more room for the name) and drop the redundant "[server]" tag.
+- The search box and the Sort/Dimension/Folder filters are the same width, so their labels fit.
+
 ## 1.13.0
 - Chat sharing now sends a readable line (`⌂ Iron base · Overworld · 120, 64, -340`) instead of the `[wp:...]` token. Clients with the mod get `[+ Add]`; the old token is still accepted.
 - Share with...: players without the mod now receive the readable line (it counts toward the hourly limit).

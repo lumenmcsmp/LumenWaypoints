@@ -56,6 +56,7 @@ public final class WaypointListScreen {
         b.title(WaypointListScreen::title).subtitle(WaypointListScreen::subtitle)
                 .icon(WaypointRenderer::stackFor)
                 .rowHeight(22)
+                .hideDisabledActions()
                 .sort(Component.literal(Tr.s("ui.name_a_z")), Comparator.comparing((Waypoint w) -> w.name.toLowerCase()))
                 .sort(Component.literal(Tr.s("ui.nearest_first")), Comparator.comparingDouble(WaypointListScreen::distanceTo))
                 .sort(Component.literal(Tr.s("ui.newest_first")), Comparator.comparingLong((Waypoint w) -> w.createdAt).reversed())
@@ -167,7 +168,6 @@ public final class WaypointListScreen {
     private static Component title(Waypoint w) {
         boolean hasItem = !WaypointRenderer.stackFor(w).isEmpty();
         MutableComponent text = Component.literal(hasItem ? w.name : w.icon + " " + w.name).withColor(0xFF000000 | w.color);
-        if (w.remote) text.append(Component.literal(" [" + Tr.s("ui.server_tag") + "]").withColor(0xFF55AAFF));
         if (!w.visible) text.append(Component.literal(" ×").withColor(0xFF888888));
         return text;
     }

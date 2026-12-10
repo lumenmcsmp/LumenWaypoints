@@ -24,7 +24,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Optional;
 
-/** /lumenwaypoints (alias /wp): open | add | remove | share | export | import. */
+/** /lumenwaypoints (alias /lumenwaypoints): open | add | remove | share | export | import. */
 public final class WaypointCommands {
     private WaypointCommands() {
     }
@@ -118,9 +118,6 @@ public final class WaypointCommands {
                             return 1;
                         })));
         dispatcher.register(root);
-        dispatcher.register(ClientCommands.literal("wp").redirect(dispatcher.getRoot().getChild("lumenwaypoints")));
-        // Old name, so shared-waypoint chat links from OpenWaypoints users still work.
-        dispatcher.register(ClientCommands.literal("openwaypoints").redirect(dispatcher.getRoot().getChild("lumenwaypoints")));
     }
 
     private static int share(FabricClientCommandSource source, String name, String player) {

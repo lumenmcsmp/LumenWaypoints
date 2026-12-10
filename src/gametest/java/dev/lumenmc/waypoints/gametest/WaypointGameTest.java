@@ -157,7 +157,7 @@ public class WaypointGameTest implements FabricClientGameTest {
                 throw new AssertionError("addshared failed, have " + WaypointStore.get().waypoints().size());
             }
             // Sharing again must not duplicate.
-            context.runOnClient(mc -> mc.getConnection().sendCommand("wp addshared "
+            context.runOnClient(mc -> mc.getConnection().sendCommand("lumenwaypoints addshared "
                     + ShareText.encode(new Waypoint("Shared spot", 100, 70, 100, "minecraft:overworld"))));
             context.waitTicks(5);
             if (WaypointStore.get().waypoints().size() != 6) {

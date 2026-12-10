@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- Every command now starts with `/lumen` (see the README); the old short names and aliases were removed.
+
 ## 1.13.1
 - The waypoint list no longer leaves a blank gap before names without an item icon, and long names end in "..." instead of being cut off.
 - Server waypoints hide the Delete/Share/Edit buttons they cannot use (more room for the name) and drop the redundant "[server]" tag.

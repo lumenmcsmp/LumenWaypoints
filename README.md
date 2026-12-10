@@ -33,14 +33,14 @@ An independent, from-scratch alternative inspired by the feature set of wWaypoin
 
 Keybinds are unbound by default; assign them in Controls.
 
-## Commands (`/lumenwaypoints`, alias `/wp`)
-- `/wp` or `/wp open`: open the list
-- `/wp add <name>`: save a waypoint at your position
-- `/wp addat <x> <y> <z> <name>`: save a waypoint at exact coordinates
-- `/wp remove <name>`
-- `/wp share <name> [player]`: public chat, or a private `/msg` if a player is given
-- `/wp export`: write all waypoints to `config/lumenwaypoints/exports/`
-- `/wp import <file>`: import a JSON file (looked up in `exports/`, `import/`, or an absolute path)
+## Commands (`/lumenwaypoints`, alias `/lumenwaypoints`)
+- `/lumenwaypoints` or `/lumenwaypoints open`: open the list
+- `/lumenwaypoints add <name>`: save a waypoint at your position
+- `/lumenwaypoints addat <x> <y> <z> <name>`: save a waypoint at exact coordinates
+- `/lumenwaypoints remove <name>`
+- `/lumenwaypoints share <name> [player]`: public chat, or a private `/msg` if a player is given
+- `/lumenwaypoints export`: write all waypoints to `config/lumenwaypoints/exports/`
+- `/lumenwaypoints import <file>`: import a JSON file (looked up in `exports/`, `import/`, or an absolute path)
 
 The Import button in the list imports every `.json` file in `config/lumenwaypoints/import/`.
 

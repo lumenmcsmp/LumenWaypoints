@@ -59,10 +59,10 @@ public final class ClientNet {
         String from = p.from().replaceAll("[^A-Za-z0-9_]", "").isEmpty() ? "?" : p.from().replaceAll("[^A-Za-z0-9_]", "");
         PendingShares.Pending pending = PendingShares.get().add(from, r);
         Component accept = Component.literal("[" + Tr.s("ui.accept") + "]").withStyle(Style.EMPTY.withColor(0x55FF55)
-                .withClickEvent(new ClickEvent.RunCommand("lumenwaypoints sharedaccept " + pending.id()))
+                .withClickEvent(new ClickEvent.RunCommand("lumenui waypoints sharedaccept " + pending.id()))
                 .withHoverEvent(new HoverEvent.ShowText(Component.literal(Tr.s("ui.save_this_waypoint")))));
         Component reject = Component.literal("[" + Tr.s("ui.reject") + "]").withStyle(Style.EMPTY.withColor(0xFF5555)
-                .withClickEvent(new ClickEvent.RunCommand("lumenwaypoints sharedreject " + pending.id())));
+                .withClickEvent(new ClickEvent.RunCommand("lumenui waypoints sharedreject " + pending.id())));
         mc.player.sendSystemMessage(Component.literal("[LumenWaypoints] ").withStyle(Style.EMPTY.withColor(0xAAAAAA))
                 .append(Component.literal(Tr.s("ui.shares_with_you", from, r.name())))
                 .append(Component.literal(" ")).append(accept).append(Component.literal(" ")).append(reject));

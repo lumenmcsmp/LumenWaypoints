@@ -6,7 +6,7 @@ A simple, open source waypoint mod for Fabric (Minecraft 26.3). Works fine clien
 
 **Report issues to:** https://github.com/lumenmcsmp/LumenWaypoints/issues
 
-**Renamed from OpenWaypoints** (1.11.0). Mod id is now `lumenwaypoints`, Java package `dev.lumenmc.waypoints`. On first start your `config/openwaypoints/` folder (settings and every world's waypoints) is copied once to `config/lumenwaypoints/`; the old folder is kept. Saved button positions from the old id are lost. The old `/openwaypoints` command, the `openwaypoints:flight` entrypoint, the `openwaypoints` mod id (via `provides`) and the old `dev.leivur.openwaypoints.api` classes still work for OpenAutopilot.
+**Renamed from OpenWaypoints** (1.11.0). Mod id is now `lumenui waypoints`, Java package `dev.lumenmc.waypoints`. On first start your `config/openwaypoints/` folder (settings and every world's waypoints) is copied once to `config/lumenwaypoints/`; the old folder is kept. Saved button positions from the old id are lost. The old `/openwaypoints` command, the `openwaypoints:flight` entrypoint, the `openwaypoints` mod id (via `provides`) and the old `dev.leivur.openwaypoints.api` classes still work for OpenAutopilot.
 
 An independent, from-scratch alternative inspired by the feature set of wWaypoints. It shares no code with it.
 
@@ -33,14 +33,14 @@ An independent, from-scratch alternative inspired by the feature set of wWaypoin
 
 Keybinds are unbound by default; assign them in Controls.
 
-## Commands (`/lumenwaypoints`, alias `/lumenwaypoints`)
-- `/lumenwaypoints` or `/lumenwaypoints open`: open the list
-- `/lumenwaypoints add <name>`: save a waypoint at your position
-- `/lumenwaypoints addat <x> <y> <z> <name>`: save a waypoint at exact coordinates
-- `/lumenwaypoints remove <name>`
-- `/lumenwaypoints share <name> [player]`: public chat, or a private `/msg` if a player is given
-- `/lumenwaypoints export`: write all waypoints to `config/lumenwaypoints/exports/`
-- `/lumenwaypoints import <file>`: import a JSON file (looked up in `exports/`, `import/`, or an absolute path)
+## Commands (`/lumenui waypoints`, alias `/lumenui waypoints`)
+- `/lumenui waypoints` or `/lumenui waypoints open`: open the list
+- `/lumenui waypoints add <name>`: save a waypoint at your position
+- `/lumenui waypoints addat <x> <y> <z> <name>`: save a waypoint at exact coordinates
+- `/lumenui waypoints remove <name>`
+- `/lumenui waypoints share <name> [player]`: public chat, or a private `/msg` if a player is given
+- `/lumenui waypoints export`: write all waypoints to `config/lumenwaypoints/exports/`
+- `/lumenui waypoints import <file>`: import a JSON file (looked up in `exports/`, `import/`, or an absolute path)
 
 The Import button in the list imports every `.json` file in `config/lumenwaypoints/import/`.
 

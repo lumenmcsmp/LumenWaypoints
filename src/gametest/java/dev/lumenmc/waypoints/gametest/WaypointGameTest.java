@@ -150,25 +150,25 @@ public class WaypointGameTest implements FabricClientGameTest {
             context.waitTicks(5);
 
             // The clickable "[+ Add]" runs this command.
-            context.runOnClient(mc -> mc.getConnection().sendCommand("lumenwaypoints addshared "
+            context.runOnClient(mc -> mc.getConnection().sendCommand("lumenui waypoints addshared "
                     + ShareText.encode(new Waypoint("Shared spot", 100, 70, 100, "minecraft:overworld"))));
             context.waitTicks(5);
             if (WaypointStore.get().waypoints().size() != 6) {
                 throw new AssertionError("addshared failed, have " + WaypointStore.get().waypoints().size());
             }
             // Sharing again must not duplicate.
-            context.runOnClient(mc -> mc.getConnection().sendCommand("lumenwaypoints addshared "
+            context.runOnClient(mc -> mc.getConnection().sendCommand("lumenui waypoints addshared "
                     + ShareText.encode(new Waypoint("Shared spot", 100, 70, 100, "minecraft:overworld"))));
             context.waitTicks(5);
             if (WaypointStore.get().waypoints().size() != 6) {
                 throw new AssertionError("duplicate added");
             }
-            context.runOnClient(mc -> mc.getConnection().sendCommand("lumenwaypoints add Cmd spot"));
+            context.runOnClient(mc -> mc.getConnection().sendCommand("lumenui waypoints add Cmd spot"));
             context.waitTicks(5);
             if (WaypointStore.get().findByName("Cmd spot").isEmpty()) {
                 throw new AssertionError("add command failed");
             }
-            context.runOnClient(mc -> mc.getConnection().sendCommand("lumenwaypoints addat 120 64 -300 Far away"));
+            context.runOnClient(mc -> mc.getConnection().sendCommand("lumenui waypoints addat 120 64 -300 Far away"));
             context.waitTicks(5);
             var far = WaypointStore.get().findByName("Far away");
             if (far.isEmpty() || far.get().x != 120 || far.get().y != 64 || far.get().z != -300) {
@@ -179,9 +179,9 @@ public class WaypointGameTest implements FabricClientGameTest {
             context.takeScreenshot("3c-list-final");
             context.runOnClient(mc -> mc.setScreenAndShow(null));
             context.waitTicks(3);
-            context.runOnClient(mc -> mc.getConnection().sendCommand("lumenwaypoints export"));
+            context.runOnClient(mc -> mc.getConnection().sendCommand("lumenui waypoints export"));
             context.waitTicks(5);
-            context.runOnClient(mc -> mc.getConnection().sendCommand("lumenwaypoints remove Cmd spot"));
+            context.runOnClient(mc -> mc.getConnection().sendCommand("lumenui waypoints remove Cmd spot"));
             context.waitTicks(5);
             if (WaypointStore.get().findByName("Cmd spot").isPresent()) {
                 throw new AssertionError("remove command failed");

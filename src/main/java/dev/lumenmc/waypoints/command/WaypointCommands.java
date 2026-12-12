@@ -24,13 +24,13 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Optional;
 
-/** /lumenwaypoints (alias /lumenwaypoints): open | add | remove | share | export | import. */
+/** /lumenui waypoints (alias /lumenui waypoints): open | add | remove | share | export | import. */
 public final class WaypointCommands {
     private WaypointCommands() {
     }
 
     public static void register(CommandDispatcher<FabricClientCommandSource> dispatcher) {
-        var root = ClientCommands.literal("lumenwaypoints")
+        var root = ClientCommands.literal("waypoints")
                 .executes(ctx -> {
                     LumenWaypointsClient.requestOpenScreen();
                     return 1;
@@ -117,7 +117,7 @@ public final class WaypointCommands {
                             ctx.getSource().sendFeedback(Component.literal(added ? Tr.s("ui.saved", w.name) : Tr.s("ui.already_saved")));
                             return 1;
                         })));
-        dispatcher.register(root);
+        dispatcher.register(ClientCommands.literal("lumenui").then(root));
     }
 
     private static int share(FabricClientCommandSource source, String name, String player) {

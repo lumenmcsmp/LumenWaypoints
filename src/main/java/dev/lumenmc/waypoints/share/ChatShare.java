@@ -38,7 +38,7 @@ public final class ChatShare {
     public static MutableComponent addButton(String text) {
         return Component.literal(Tr.s("ui.add")).withStyle(Style.EMPTY
                 .withColor(0x55FF55)
-                .withClickEvent(new ClickEvent.RunCommand("lumenwaypoints addshared " + text))
+                .withClickEvent(new ClickEvent.RunCommand("lumenui waypoints addshared " + text))
                 .withHoverEvent(new HoverEvent.ShowText(Component.literal(Tr.s("ui.save_this_waypoint")))));
     }
 
